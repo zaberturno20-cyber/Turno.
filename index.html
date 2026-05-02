@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turno — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Reset & Base */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #f5f2ee; --dark: #0f0e0c; --accent: #b5803a; --muted: #9a9189; --light: #f9f7f4;
+}
+html { scroll-behavior: smooth; }
+body { 
+    background: var(--bg); color: #1a1816; font-family: 'Outfit', sans-serif; 
+    overflow-x: hidden; cursor: none; line-height: 1.6; overscroll-behavior: none;
+}
+
+/* 1. PREMIUM LOADER SEQUENCE (Text then Stick) */
+#loader {
+  position: fixed; inset: 0; background: var(--dark); z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+}
+#loader.hidden { transform: translateY(-100%); }
+
+.loader-content { overflow: hidden; margin-bottom: 15px; }
+.loader-text {
+  font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; color: var(--bg);
+  letter-spacing: 0.5em; transform: translateY(110%);
+  animation: textSlideUp 0.8s 0.2s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+.loader-stick {
+  width: 0; height: 1px; background: var(--accent);
+  animation: expandStick 1s 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+@keyframes textSlideUp { to { transform: translateY(0); } }
+@keyframes expandStick { from { width: 0; } to { width: 200px; } }
+
+/* 2. PREMIUM PARALLAX CURSOR */
+.cursor-dot {
+  width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 99999; mix-blend-mode: multiply;
+  transition: transform 0.1s ease-out; display: none;
+}
+.cursor-ring {
+  width: 42px; height: 42px; border: 1px solid rgba(181,128,58,0.5); border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 99998;
+  transition: width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  transform: translate(-50%, -50%); display: none;
+}
+.cursor-ring.active { width: 85px; height: 85px; background: rgba(181,128,58,0.1); border-color: transparent; }
+
+@media (min-width: 992px) { .cursor-dot, .cursor-ring { display: block; } }
+@media (max-width: 991px) { body { cursor: auto; } }
+
+/* 3. Navigation */
+nav { 
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000; 
+    display: flex; justify-content: space-between; align-items: center; 
+    padding: 20px 25px;
+}
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.5rem; color: var(--dark); text-decoration: none; letter-spacing: 3px; opacity: 0; }
+.nav-right { display: flex; align-items: center; gap: 15px; opacity: 0; }
+.nav-links { display: flex; gap: 15px; }
+.nav-links a { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+.nav-btn { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--light); background: var(--dark); padding: 11px 20px; text-decoration: none; }
+
+/* 4. Hero Section - Cutoff Fix */
+.hero { min-height: 100vh; display: flex; align-items: center; padding: 0 25px; padding-top: 100px; }
+.hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.2rem, 11vw, 8.8rem); line-height: 0.95; color: var(--dark); }
+.hero h1 .line { overflow: hidden; display: block; padding-bottom: 0.2em; /* Letters like 'g' won't be cut */ }
+.hero h1 .line span { display: block; opacity: 0; transform: translateY(110%); }
+.hero h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
+.hero-desc { max-width: 500px; font-size: 1.1rem; color: var(--muted); margin-top: 40px; opacity: 0; }
+
+/* Entry Animations */
+.start-anim .nav-logo, .start-anim .nav-right { animation: fadeUp 1s forwards; }
+.start-anim .hero h1 .line:nth-child(1) span { animation: slideUp 1.2s 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.start-anim .hero h1 .line:nth-child(2) span { animation: slideUp 1.2s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.start-anim .hero h1 .line:nth-child(3) span { animation: slideUp 1.2s 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.start-anim .hero-desc { animation: fadeUp 1.2s 0.9s forwards; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+
+/* Scroll Reveal */
+.reveal { opacity: 0; transform: translateY(50px); transition: 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (min-width: 768px) {
+    nav { padding: 35px 60px; }
+    .hero { padding: 0 60px; }
+}
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-content">
+    <div class="loader-text">TURNO.</div>
+  </div>
+  <div class="loader-stick"></div>
+</div>
+
+<div class="cursor-dot" id="dot"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="#" class="nav-logo hover-target">TURNO.</a>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="#" class="hover-target">About</a>
+      <a href="#" class="hover-target">Work</a>
+    </div>
+    <a href="https://drive.google.com/drive/folders/1eObZxRByAlO5ZRMRWU0XSukZbIeeZfic" target="_blank" class="nav-btn hover-target">Uploads</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>
+      <span class="line"><span>Creative</span></span>
+      <span class="line"><span><em>Motion</em></span></span>
+      <span class="line"><span>Designer</span></span>
+    </h1>
+    <p class="hero-desc">I tell digital stories through motion graphics, crafting unique visual experiences.</p>
+  </div>
+</section>
+
+<section style="padding: 120px 25px; background: #edeae4;">
+  <div class="reveal">
+    <h2 style="font-family:'Cormorant Garamond', serif; font-size: 3rem; text-transform: uppercase;">The Story</h2>
+    <p style="font-size: 1.2rem; margin-top: 20px; max-width: 700px;">I'm a Class 8 student at <strong>Sherpur Govt. Victoria Academy</strong>, pursuing my passion for visual storytelling.</p>
+  </div>
+</section>
+
+<script>
+window.addEventListener('load', () => {
+    // Sequence: Text (0.2s) -> Stick (0.8s) -> Hide Loader (2.5s)
+    setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        document.body.classList.add('start-anim');
+    }, 2500);
+});
+
+// Cursor Delay Logic
+const dot = document.getElementById('dot');
+const ring = document.getElementById('ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+if(window.innerWidth >= 992) {
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX; mouseY = e.clientY;
+        dot.style.transform = `translate3d(${mouseX - 4}px, ${mouseY - 4}px, 0)`;
+    });
+
+    function animateCursor() {
+        ringX += (mouseX - ringX) * 0.15;
+        ringY += (mouseY - ringY) * 0.15;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('.hover-target, h1').forEach(t => {
+        t.addEventListener('mouseenter', () => ring.classList.add('active'));
+        t.addEventListener('mouseleave', () => ring.classList.remove('active'));
+    });
+}
+
+// Reveal Observer
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
